@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CARLO ALMENDRAL — SIGNAL / NOISE</title>
+<meta name="description" content="Carlo Almendral — Chief AI Officer at Boost Capital, founder of FTW Foundation and AIFirst Institute. Tune in.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%23FFB000'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --dead:#0B0910;
+  --noise:#332B47;
+  --signal:#F5EFE6;
+  --amber:#FFB000;
+  --carrier:#8B7CFF;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--dead);scroll-behavior:smooth}
+body{
+  background:var(--dead);
+  color:var(--signal);
+  font-family:"Newsreader",Georgia,serif;
+  font-weight:300;
+  cursor:crosshair;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--amber);color:var(--dead)}
+a{color:var(--amber)}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+
+/* ---- layers ---- */
+#field{position:fixed;inset:0;z-index:0;display:block;width:100vw;height:100vh}
+#grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");}
+main{position:relative;z-index:2}
+footer{position:relative;z-index:2}
+
+/* ---- structure ---- */
+section{min-height:96vh;padding:16vh 24vw 14vh 8vw;display:flex;flex-direction:column;justify-content:center}
+.k{font-family:"Space Mono",monospace;font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--amber);display:flex;align-items:center;gap:.9em;margin-bottom:2.2rem}
+.k::before{content:"";width:2.4em;height:1px;background:var(--amber);opacity:.7;flex:none}
+h1,h2{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:.94;letter-spacing:.01em}
+h1{font-size:clamp(3.6rem,12.5vw,11.5rem)}
+h2{font-size:clamp(2.4rem,6.2vw,5.4rem);margin-bottom:2.4rem;max-width:14ch}
+.lead{font-size:clamp(1.12rem,1.6vw,1.42rem);line-height:1.6;max-width:37ch}
+.thesis{font-style:italic;font-size:clamp(1.3rem,2.2vw,1.85rem);line-height:1.45;max-width:28ch;
+  margin-top:3.2rem;color:rgba(245,239,230,.85)}
+.hint{margin-top:4rem;font-family:"Space Mono",monospace;font-size:.62rem;letter-spacing:.32em;color:rgba(245,239,230,.38)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);flex:none;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.12}}
+.stats{display:flex;gap:2.6rem;flex-wrap:wrap;margin-top:3.2rem;font-family:"Space Mono",monospace;
+  font-size:.68rem;letter-spacing:.2em;color:rgba(245,239,230,.55)}
+.stats b{display:block;font-size:1.7rem;letter-spacing:0;margin-bottom:.4rem;font-weight:700;color:var(--signal)}
+.cta{display:inline-block;align-self:flex-start;margin-top:3.2rem;font-family:"Space Mono",monospace;
+  font-size:clamp(.95rem,1.8vw,1.3rem);letter-spacing:.12em;color:var(--amber);text-decoration:none;
+  border:1px solid rgba(255,176,0,.45);padding:1.1em 1.5em;transition:background .3s,color .3s}
+.cta:hover{background:var(--amber);color:var(--dead)}
+footer{padding:6vh 8vw 14vh;font-family:"Space Mono",monospace;font-size:.6rem;letter-spacing:.22em;color:rgba(245,239,230,.3)}
+
+/* ---- signal characters ---- */
+.wd{display:inline-block;white-space:nowrap}
+.ch{color:transparent;position:relative;transition:color .3s ease}
+.ch::after{content:attr(data-n);position:absolute;left:0;top:0;color:var(--noise);transition:opacity .3s ease}
+.ch.dim{color:rgba(245,239,230,.32)}
+.ch.dim::after,.ch.on::after,.ch.hot::after{opacity:0}
+.ch.on{color:var(--signal)}
+.ch.hot{color:var(--amber);text-shadow:0 0 22px rgba(255,176,0,.4)}
+
+/* ---- deep signal (only visible under the tuner) ---- */
+.deep{font-family:"Space Mono",monospace;font-size:.76rem;letter-spacing:.06em;color:var(--amber);
+  border-left:2px solid var(--amber);padding-left:1rem;margin-top:3.2rem;max-width:44ch;
+  opacity:0;filter:blur(6px);transform:translateX(-10px);
+  transition:opacity .5s ease,filter .5s ease,transform .5s ease}
+.deep.tuned{opacity:.95;filter:blur(0);transform:none}
+
+/* ---- FM dial ---- */
+#dial{position:fixed;right:2.2rem;top:50%;transform:translateY(-50%);z-index:4;
+  display:flex;flex-direction:column;gap:1.15rem;align-items:flex-end}
+#dial a{font-family:"Space Mono",monospace;font-size:.62rem;letter-spacing:.14em;
+  color:rgba(245,239,230,.35);text-decoration:none;display:flex;align-items:center;gap:.7em;transition:color .3s}
+#dial a::after{content:"";width:1.4em;height:1px;background:currentColor;opacity:.6}
+#dial a.active,#dial a:hover{color:var(--amber)}
+#dial a .nm{opacity:0;transform:translateX(5px);transition:opacity .3s,transform .3s}
+#dial a:hover .nm,#dial a.active .nm{opacity:1;transform:none}
+
+/* ---- tuner (cursor) ---- */
+#tuner{position:fixed;left:0;top:0;z-index:5;pointer-events:none;width:150px;height:150px;
+  margin:-75px 0 0 -75px;will-change:transform}
+#tuner .ring{position:absolute;inset:0;border:1px solid rgba(255,176,0,.55);border-radius:50%}
+#tuner .ring2{position:absolute;inset:14px;border:1px dashed rgba(255,176,0,.28);border-radius:50%;animation:spin 26s linear infinite}
+#tuner .cross::before,#tuner .cross::after{content:"";position:absolute;left:50%;top:50%;background:rgba(255,176,0,.85)}
+#tuner .cross::before{width:15px;height:1px;transform:translate(-50%,-50%)}
+#tuner .cross::after{width:1px;height:15px;transform:translate(-50%,-50%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#readout{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);white-space:nowrap;
+  font-family:"Space Mono",monospace;font-size:.58rem;letter-spacing:.12em;color:var(--amber);
+  background:rgba(11,9,16,.8);padding:.5em .8em;border:1px solid rgba(255,176,0,.25)}
+#vu{display:inline-flex;gap:2px;margin-left:.9em;align-items:flex-end;height:9px;vertical-align:baseline}
+#vu i{width:2px;height:3px;background:var(--amber);display:block}
+
+@media (max-width:760px){
+  section{padding:14vh 8vw 18vh}
+  #tuner{width:96px;height:96px;margin:-48px 0 0 -48px}
+  #readout{display:none}
+  #dial{right:0;left:0;top:auto;bottom:0;transform:none;flex-direction:row;align-items:center;
+    overflow-x:auto;gap:1rem;padding:.95rem 1.2rem;background:rgba(11,9,16,.88);backdrop-filter:blur(10px)}
+  #dial a::after{display:none}
+  #dial a .nm{display:none}
+  #dial a.active .nm{display:inline;margin-right:.5em}
+  footer{padding-bottom:22vh}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  #tuner{display:none}
+  .deep{opacity:.95;filter:none;transform:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="field" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
+
+<div id="tuner" aria-hidden="true">
+  <div class="ring"></div>
+  <div class="ring2"></div>
+  <div class="cross"></div>
+  <div id="readout">FM 87.5 — SIG 0%<span id="vu"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+</div>
+
+<nav id="dial" aria-label="Frequencies"></nav>
+
+<main>
+  <section id="hero" data-freq="87.5" data-name="C. ALMENDRAL">
+    <p class="k"><span class="dot"></span>NOW TUNING · MANILA — SAN FRANCISCO · FM 87.5</p>
+    <h1 data-signal>CARLO ALMENDRAL</h1>
+    <p class="lead" data-signal>Chief AI Officer at Boost Capital. Founder of FTW Foundation and AIFirst Institute.</p>
+    <p class="thesis">The talent was always here. Most people just never tuned in.</p>
+    <p class="deep">// bestcarloever — the actual handle. Signal locked.</p>
+    <p class="hint">MOVE TO TUNE · SCROLL TO SCAN ↓</p>
+  </section>
+
+  <section id="arc" data-freq="91.2" data-name="THE ARC">
+    <p class="k">FM 91.2 — THE ARC</p>
+    <h2 data-signal>Silicon Valley, then home</h2>
+    <p class="lead" data-signal>UC San Diego. A Silicon Valley career. Then a one-way ticket back to Manila — a bet that world-class AI talent shouldn't have to leave the Philippines to work for the world.</p>
+    <p class="deep">// Seven years home. Brain drain, run in reverse.</p>
+  </section>
+
+  <section id="ftw" data-freq="94.7" data-name="FTW FOUNDATION">
+    <p class="k">FM 94.7 — FTW FOUNDATION · FOUNDER</p>
+    <h2 data-signal>A free school. A new salary curve.</h2>
+    <p class="lead" data-signal>FTW Foundation teaches data science to Filipina women, tuition-free. Most students had never written a line of code. Graduates moved from under $250 a month to around $900.</p>
+    <div class="stats">
+      <span><b>93%</b>NEVER CODED</span>
+      <span><b>84%</b>EMPLOYED AFTER</span>
+      <span><b>$0</b>TUITION, EVER</span>
+    </div>
+    <p class="deep">// First language: Python. First outcome: a career.</p>
+  </section>
+
+  <section id="aifirst" data-freq="98.1" data-name="AIFIRST">
+    <p class="k">FM 98.1 — AIFIRST INSTITUTE · FOUNDER</p>
+    <h2 data-signal>Build AI careers. Fund a cause.</h2>
+    <p class="lead" data-signal>The Philippines' first comprehensive AI training provider — bootcamps and AI workshops in Manila, training developers to build global-quality AI from home.</p>
+    <p class="deep">// Bootcamp №1: Manila, October 2024.</p>
+  </section>
+
+  <section id="boost" data-freq="101.6" data-name="BOOST CAPITAL">
+    <p class="k">FM 101.6 — BOOST CAPITAL · CHIEF AI OFFICER</p>
+    <h2 data-signal>Product + AI, at lending speed</h2>
+    <p class="lead" data-signal>Leading AI at Boost Capital — building lending technology for emerging markets. Forty-six products from idea to adoption, and counting.</p>
+    <p class="deep">// Claude Code workshops, Manila — PH devs on frontier tools.</p>
+  </section>
+
+  <section id="roots" data-freq="104.3" data-name="SIGNAL ROOTS">
+    <p class="k">FM 104.3 — OFF THE CLOCK</p>
+    <h2 data-signal>Raised on signal</h2>
+    <p class="lead" data-signal>A family of journalists and educators — an uncle led the University of the Philippines. Today: board member at Rappler and FTW, because information and education are still the strongest frequencies.</p>
+    <p class="deep">// Journalism taught the filter. AI scaled it.</p>
+  </section>
+
+  <section id="transmit" data-freq="107.9" data-name="TRANSMIT">
+    <p class="k">FM 107.9 — TRANSMIT</p>
+    <h2 data-signal>Open channel</h2>
+    <p class="lead" data-signal>Speaking, advising, building. If you're working on AI talent or emerging-market products — the channel is open.</p>
+    <a class="cta" href="https://www.linkedin.com/in/bestcarloever" target="_blank" rel="noopener">LINKEDIN / BESTCARLOEVER ↗</a>
+    <p class="deep">// End of broadcast day. Static resumes.</p>
+  </section>
+</main>
+
+<footer>© 2026 CARLO ALMENDRAL — BROADCAST FROM MANILA · ALL FREQUENCIES RESERVED</footer>
+
+<script>
+(()=>{ 'use strict';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CHARS = 'ABDEFHKMNPRSTUVXZ0147·—+=/<>*#%';
+const pick = s => s[Math.random()*s.length|0];
+const rnd  = (a,b) => a + Math.random()*(b-a);
+
+/* ================= noise field ================= */
+const cv = document.getElementById('field'), cx = cv.getContext('2d');
+const CELL = 16;
+let W=0, H=0, COLS=0, ROWS=0, cells=[];
+function drawCell(i){
+  const x=(i%COLS)*CELL, y=(i/COLS|0)*CELL, c=cells[i];
+  cx.clearRect(x,y,CELL,CELL);
+  cx.fillStyle = c.am ? `rgba(255,176,0,${c.a})` : `rgba(139,124,255,${c.a})`;
+  cx.fillText(c.ch, x+3, y+2);
+}
+function paintAll(){ cx.clearRect(0,0,W,H); for(let i=0;i<cells.length;i++) drawCell(i); }
+function sizeCanvas(){
+  W=cv.width=innerWidth; H=cv.height=innerHeight;
+  COLS=Math.ceil(W/CELL)+1; ROWS=Math.ceil(H/CELL)+1;
+  cells=[];
+  for(let i=0;i<COLS*ROWS;i++) cells.push({ch:pick(CHARS), a:rnd(.03,.12), am:Math.random()<.02});
+  cx.font='11px "Space Mono",monospace'; cx.textBaseline='top';
+  paintAll();
+}
+sizeCanvas();
+document.fonts && document.fonts.ready.then(()=>{ cx.font='11px "Space Mono",monospace'; paintAll(); });
+
+if(RM){ return; } /* static broadcast: canvas painted once, text untouched, deep layers shown via CSS */
+
+/* ================= signal text ================= */
+const allChars = [];
+const secs = [...document.querySelectorAll('section')].map(sec => ({
+  el: sec, freq:+sec.dataset.freq, name:sec.dataset.name,
+  chars:[], active:false, deep:sec.querySelector('.deep'), deepR:null, deepOn:false, link:null
+}));
+function split(el, S){
+  const text = el.textContent; el.textContent='';
+  const frag = document.createDocumentFragment();
+  for(const word of text.split(/(\s+)/)){
+    if(!word) continue;
+    if(/^\s+$/.test(word)){ frag.appendChild(document.createTextNode(' ')); continue; }
+    const w = document.createElement('span'); w.className='wd';
+    for(const ch of word){
+      const s = document.createElement('span');
+      s.className='ch dim'; s.dataset.n=pick(CHARS); s.textContent=ch;
+      w.appendChild(s);
+      const rec = {el:s, x:0, y:0, until:0, state:1};
+      S.chars.push(rec); allChars.push(rec);
+    }
+    frag.appendChild(w);
+  }
+  el.appendChild(frag);
+}
+secs.forEach(S => S.el.querySelectorAll('[data-signal]').forEach(el => split(el,S)));
+
+function cacheRects(){
+  const sy = scrollY;
+  for(const c of allChars){ const r=c.el.getBoundingClientRect(); c.x=r.left+r.width/2; c.y=r.top+sy+r.height/2; }
+  for(const S of secs){
+    if(S.deep){ const r=S.deep.getBoundingClientRect();
+      S.deepR={l:r.left-70, r:r.right+70, t:r.top+sy-70, b:r.bottom+sy+70}; }
+  }
+}
+addEventListener('load', cacheRects);
+document.fonts && document.fonts.ready.then(()=>setTimeout(cacheRects,60));
+setTimeout(cacheRects, 800);
+
+const io = new IntersectionObserver(es=>{
+  for(const e of es){
+    const S = secs.find(s=>s.el===e.target);
+    S.active = e.isIntersecting;
+    if(e.isIntersecting) setTimeout(cacheRects, 80);
+  }
+},{rootMargin:'40% 0px 40% 0px'});
+secs.forEach(S=>io.observe(S.el));
+
+/* ================= dial ================= */
+const dial = document.getElementById('dial');
+for(const S of secs){
+  const a = document.createElement('a');
+  a.href = '#'+S.el.id;
+  a.innerHTML = `<span class="nm">${S.name}</span>${S.freq.toFixed(1)}`;
+  if(S===secs[0]) a.classList.add('active');
+  dial.appendChild(a); S.link=a;
+}
+
+/* ================= tuner + loop ================= */
+const tuner = document.getElementById('tuner');
+const ro = document.getElementById('readout');
+const vu = [...document.querySelectorAll('#vu i')];
+const R = 95;
+let mx=innerWidth/2, my=innerHeight*.4, tx=mx, ty=my;
+let lastMove=0, vel=0, lx=mx, ly=my, t=0, frameN=0, boost=0, lastSY=scrollY;
+let cur = secs[0], hot = new Set();
+
+addEventListener('pointermove', e=>{
+  const d = Math.hypot(e.clientX-lx, e.clientY-ly);
+  lx=e.clientX; ly=e.clientY;
+  vel = vel*.75 + Math.min(d,60)*.25;
+  mx=e.clientX; my=e.clientY; lastMove=performance.now();
+},{passive:true});
+
+addEventListener('scroll', ()=>{
+  const y = scrollY;
+  boost += Math.min(600, Math.abs(y-lastSY)*.6); lastSY=y;
+  for(const S of secs) if(y >= S.el.offsetTop - innerHeight*.5) cur = S;
+  for(const S of secs) S.link.classList.toggle('active', S===cur);
+},{passive:true});
+
+function tintField(px, py){
+  const next = new Set();
+  const x0=Math.max(0,((px-R)/CELL|0)), x1=Math.min(COLS-1,((px+R)/CELL|0));
+  const y0=Math.max(0,((py-R)/CELL|0)), y1=Math.min(ROWS-1,((py+R)/CELL|0));
+  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
+    const dx=x*CELL+CELL/2-px, dy=y*CELL+CELL/2-py, d=Math.hypot(dx,dy);
+    if(d<R){
+      const i=y*COLS+x; next.add(i);
+      const c=cells[i], a=Math.min(.55, c.a + (1-d/R)*.4);
+      cx.clearRect(x*CELL,y*CELL,CELL,CELL);
+      cx.fillStyle=(c.am||Math.random()<.06) ? `rgba(255,176,0,${a})` : `rgba(200,190,255,${a})`;
+      cx.fillText(Math.random()<.3?pick(CHARS):c.ch, x*CELL+3, y*CELL+2);
+    }
+  }
+  for(const i of hot) if(!next.has(i)) drawCell(i);
+  hot = next;
+}
+function flicker(){
+  const n = 36 + Math.min(500, boost|0);
+  const burst = boost > 60;
+  for(let k=0;k<n;k++){
+    const i = Math.random()*cells.length|0;
+    if(hot.has(i)) continue;
+    const c = cells[i];
+    c.ch = pick(CHARS);
+    if(Math.random()<.02) c.am = !c.am;
+    if(burst){ /* scroll static: spike brightness, sprinkle amber */
+      const x=(i%COLS)*CELL, y=(i/COLS|0)*CELL, a=Math.min(.55, c.a + boost/1400);
+      cx.clearRect(x,y,CELL,CELL);
+      cx.fillStyle = Math.random()<.14 ? `rgba(255,176,0,${a})` : `rgba(200,190,255,${a})`;
+      cx.fillText(c.ch, x+3, y+2);
+    } else drawCell(i);
+  }
+  boost *= .9;
+}
+
+function frame(now){
+  requestAnimationFrame(frame);
+  t += .016; frameN++;
+  if(now - lastMove > 4000){ /* idle auto-scan */
+    mx = innerWidth/2 + Math.cos(t*.5)*innerWidth*.28;
+    my = innerHeight*.45 + Math.sin(t*.8)*innerHeight*.24;
+  }
+  tx += (mx-tx)*.14; ty += (my-ty)*.14;
+  const sc = 1 + Math.min(.3, vel*.02);
+  tuner.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`;
+
+  const tyd = ty + scrollY;
+  for(const S of secs){
+    if(!S.active) continue;
+    for(const c of S.chars){
+      const dx=c.x-tx, dy=c.y-tyd, d2=dx*dx+dy*dy;
+      let st;
+      if(d2 < R*R){ c.until = now+900; st = d2 < R*R*.3 ? 3 : 2; }
+      else st = now < c.until ? 2 : 1;
+      if(st !== c.state){
+        c.state = st;
+        c.el.className = st===1 ? 'ch dim' : st===2 ? 'ch on' : 'ch hot';
+      }
+    }
+    if(S.deepR){
+      const on = tx>S.deepR.l && tx<S.deepR.r && tyd>S.deepR.t && tyd<S.deepR.b;
+      if(on !== S.deepOn){ S.deepOn = on; S.deep.classList.toggle('tuned', on); }
+    }
+  }
+  /* glyph churn on unresolved chars */
+  for(let k=0;k<24;k++){
+    const c = allChars[Math.random()*allChars.length|0];
+    if(c && c.state<=1) c.el.dataset.n = pick(CHARS);
+  }
+  tintField(tx, ty);
+  flicker();
+
+  if(frameN % 8 === 0){
+    let on=0;
+    for(const c of cur.chars) if(c.state>=2) on++;
+    const pct = cur.chars.length ? Math.round(on/cur.chars.length*100) : 0;
+    ro.firstChild.textContent = `FM ${cur.freq.toFixed(1)} — SIG ${pct}%`;
+    for(let i=0;i<vu.length;i++)
+      vu[i].style.height = (2 + Math.min(9, vel*(.3+Math.random()*.9))) + 'px';
+  }
+  vel *= .96;
+}
+requestAnimationFrame(frame);
+
+let rsz;
+addEventListener('resize', ()=>{
+  clearTimeout(rsz);
+  rsz = setTimeout(()=>{ sizeCanvas(); cacheRects(); }, 150);
+});
+})();
+</script>
+</body>
+</html>
